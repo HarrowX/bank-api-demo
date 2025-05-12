@@ -1,0 +1,22 @@
+spring:
+  datasource:
+      url: "jdbc:postgresql://postgres:5432/bank_db"
+      username: "postgres"
+      password: "123456"
+      driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+jwt:
+  secret: 1f6b0071b73575eee04502882a624f91c042e71cdbcb7181e9f98903b16b3bb38b374c4870e573bdc602256b083c405675aa8bf68ccfd2ab1b2f8fab41817d47ea76c12e6ba2bd8034019dbb8dfbfad5569da7f9a1156af272a76d0a767ed25e474b08128545cc5f085c559eb9c04bc1f090bdf647ea75b68a9ce4994f7184fa9437db59234930ca91351558ea2259d071025590035a65d601501e9f66da5851a7fb980ce7ba93815941f587b9f036b556c4cbc9d70f044533ca0101f2e225e1eff387b96e6a884b5db94d7f8925691007df2be67ce3b9848750c109d35f0cf987ce879535d6226bfbe583ccc13ff3f236b15ea6b724ff98d0c2fcd5700cc0a1
+  access-token-expiration-minutes: 60
+  refresh-token-expiration-days: 30
