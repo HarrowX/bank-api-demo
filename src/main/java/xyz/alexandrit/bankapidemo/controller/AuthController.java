@@ -8,7 +8,7 @@ import xyz.alexandrit.bankapidemo.dto.AuthenticationResponseDTO;
 import xyz.alexandrit.bankapidemo.dto.RefreshTokenRequestDTO;
 import xyz.alexandrit.bankapidemo.dto.SignInRequestDTO;
 import xyz.alexandrit.bankapidemo.dto.SignUpRequestDTO;
-import xyz.alexandrit.bankapidemo.service.UserService;
+import xyz.alexandrit.bankapidemo.service.AuthService;
 
 import javax.naming.AuthenticationException;
 
@@ -17,7 +17,7 @@ import javax.naming.AuthenticationException;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController {
-    private final UserService userService;
+    private final AuthService userService;
 
     @PostMapping("/sign-in")
     public ResponseEntity<AuthenticationResponseDTO> singIn(@RequestBody SignInRequestDTO signInRequestDTO) {

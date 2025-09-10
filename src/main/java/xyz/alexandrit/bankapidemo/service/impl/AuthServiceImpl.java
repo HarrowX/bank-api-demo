@@ -1,22 +1,23 @@
 package xyz.alexandrit.bankapidemo.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import xyz.alexandrit.bankapidemo.dto.*;
 import xyz.alexandrit.bankapidemo.entity.User;
 import xyz.alexandrit.bankapidemo.enums.UserRoles;
-import xyz.alexandrit.bankapidemo.exception.UserNotFoundException;
 import xyz.alexandrit.bankapidemo.repository.UserRepository;
 import xyz.alexandrit.bankapidemo.security.jwt.JWTService;
-import xyz.alexandrit.bankapidemo.service.UserService;
+import xyz.alexandrit.bankapidemo.service.AuthService;
 
 import javax.naming.AuthenticationException;
+import java.util.List;
 
 
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService {
+public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final JWTService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -27,7 +28,7 @@ public class UserServiceImpl implements UserService {
         if (!passwordEncoder.matches(signInRequestDTO.getPassword(), user.getPassword())){
             throw new AuthenticationException("Invalid password");
         }
-        return jwtService.generateAuthToken(user.getUsername());
+        return jwtService.generateAuthToken(user.getUsername(), List.of(new SimpleGrantedAuthority(user.getRole().getAuthority())));
     }
 
     @Override
@@ -42,35 +43,17 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(user);
 
-        return jwtService.generateAuthToken(user.getUsername());
+        return jwtService.generateAuthToken(user.getUsername(), List.of(new SimpleGrantedAuthority(user.getRole().getAuthority())));
     }
 
     @Override
     public AuthenticationResponseDTO refreshToken(RefreshTokenRequestDTO refreshTokenRequestDTO) throws AuthenticationException {
         String refreshToken = refreshTokenRequestDTO.getRefreshToken();
-        if (refreshToken == null || jwtService.validateToken(refreshToken)) {
+        if (refreshToken == null || !jwtService.validateToken(refreshToken)) {
             throw new  AuthenticationException("Invalid refresh token");
         }
         var username = jwtService.getUsernameFromToken(refreshToken);
-        return jwtService.refreshAuthToken(username, refreshToken);
+        return jwtService.refreshAuthToken(username, jwtService.getAuthoritiesFromToken(refreshToken), refreshToken);
     }
-
-
-    @Override
-    public UserResponseDTO getUserById(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(()-> new UserNotFoundException(id.toString()));
-
-        UserResponseDTO dto = new UserResponseDTO();
-
-        dto.setId(user.getUserId());
-        dto.setUsername(user.getUsername());
-        dto.setRole(user.getRole());
-
-        return dto;
-    }
-
-
-
 
 }

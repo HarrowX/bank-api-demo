@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 000002-create-card-table
+      author: harrow
+      changes:
+        - createTable:
+            tableName: cards
+            columns:
+              - column:
+                  name: card_number
+                  type: varchar
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: expiry_date
+                  type: date
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: status
+                  type: varchar
+                  constraints:
+                    nullable: false
+              - column:
+                  name: balance
+                  type: decimal
+                  constraints:
+                    nullable: false
